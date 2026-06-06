@@ -248,6 +248,6 @@ def unknown():
 if __name__ == "__main__":
     logging.basicConfig(filename='aioaquarea.log', level=logging.INFO)
     logger.info(f'Started {datetime.now()}')
-    # asyncio.run(get_status())
+    asyncio.run(get_status())
     # unknown()
     logger.info(f'Finished {datetime.now()}')

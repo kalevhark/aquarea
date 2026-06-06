@@ -20,12 +20,12 @@ bdn = Aquarea.NordPoolData()
 
 class AquareaApp():
     def __init__(self):
-        print('init')
         print(
-            bda.tunniandmed().index.max(),
-            bde.tunniandmed().index.max(),
-            bdi.tunniandmed().index.max(),
-            bdn.tunniandmed().index.max(),
+            'Viimased andmed:', '\n',
+            'Aquarea:', datetime(*bda.tunniandmed().index.max()[:6]), '\n',
+            'Elektrilevi:', datetime(*bde.tunniandmed().index.max()[:6]), '\n',
+            'Ilmateenistus:', datetime(*bdi.tunniandmed().index.max()[:6]), '\n',
+            'NordPool:', datetime(*bdn.tunniandmed().index.max()[:6]), '\n',
         )
         # Hiliseim aeg täielike andmetega:
         date_max_ceiling = min(
@@ -345,11 +345,17 @@ def container_ajalugu_index_p2evakaupa_chart(request):
     kulu_kWh = f'{int(round(sum(bda_con_total_kwhs), 1))} kWh'
     kulu_EUR = f'{sum(bda_con_total_EURs):8.2f} €'
     tulu_kWh = f'{int(round(sum(bda_gen_total_kwhs), 1))} kWh'
+    kytmise_p2evade_arv = len( df_chart[df_chart['Heat mode energy consumption [kW]'] > 0] )
     try:
         COP = f'{round(sum(bda_gen_total_kwhs)/sum(bda_con_total_kwhs), 1)}'
     except:
         COP = '-'
-    title = f'N={(aquarea_app.stopp-aquarea_app.start).days+1} päeva, T={bdi_outdoor_temp}: kulu {kulu_kWh}/{kulu_EUR}, tulu {tulu_kWh}/COP {COP}'
+    title = f' \
+        N={(aquarea_app.stopp-aquarea_app.start).days+1} päeva, \
+        Kütmise päevade arv {kytmise_p2evade_arv}, \
+        T={bdi_outdoor_temp}: \
+        kulu {kulu_kWh}/{kulu_EUR}, \
+        tulu {tulu_kWh}/COP {COP}'
     chart = {
         'title': {
             'text': title
