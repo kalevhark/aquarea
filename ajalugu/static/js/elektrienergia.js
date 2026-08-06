@@ -499,6 +499,30 @@ function container_cop_hourly_chart() {
   });
 }
 
+function container_leping_vs_bors() {
+  // Küsib andmed kuude kaupa andmed ja teeb tabeli
+  let container = "container_leping_vs_bors"
+  let loaderDiv = "#loaderDiv6"
+  $.ajax({
+    url: $("#" + container).attr("data-url"),
+    dataType: 'json',
+    beforeSend: function() {
+      $(loaderDiv).show();
+    },
+    success: function (data) {
+      // console.log(data);
+      let el = $("#" + container)
+      el.html(data['kuudekaupa'] + '<br>' + data['aastatekaupa']);
+    },
+    error: function (XMLHttpRequest, textstatus, errorThrown) {
+	    alert(textstatus);
+    },
+    complete: function () {
+      $(loaderDiv).hide();
+	  }
+  });
+}
+
 //Nupule vajutusega kuu edasi või tagasi valikuks
 function change_month() {
   $('.changeMonth').click(function(){
@@ -553,4 +577,5 @@ $(document).ready(function() {
   container_elektrilevi_n2dalakaupa_chart();
   container_nordpool_n2dalakaupa_chart();
   container_cop_hourly_chart();
+  container_leping_vs_bors();
 });

@@ -90,6 +90,19 @@
             style="min-width: 400px; height: 400px; margin: 0 auto">
     </div>
   </div>
+
+  <!-- Neljas graafikute rida -->
+  <div class="w3-row">
+    <div class="w3-center" id="loaderDiv6">
+      <img src="{% static 'img/ajax-loader-bar.gif' %}" >
+    </div>
+    <div
+            id="container_leping_vs_bors"
+            data-url="{% url 'ajalugu:container_leping_vs_bors' %}"
+            style="min-width: 400px; height: 400px; margin: 0 auto"
+    >
+    </div>
+  </div>
 {% endblock %}
 
 {% block javascript %}

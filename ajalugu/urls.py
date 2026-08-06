@@ -59,5 +59,10 @@ urlpatterns = [
         views.container_cop_hourly_chart,
         name='container_cop_hourly_chart'
     ),
+    path(
+        'container_leping_vs_bors/',
+        views.container_leping_vs_bors,
+        name='container_leping_vs_bors'
+    ),
 ]
 

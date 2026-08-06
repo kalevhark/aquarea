@@ -1,16 +1,18 @@
+import calendar
 from datetime import datetime, timedelta
 import math
 
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views.generic.edit import FormView
 
 import numpy as np
 import pandas as pd
 
+from . import Aquarea
 from .forms import PerioodForm
 
-from . import Aquarea
+
 bda = Aquarea.AquareaData()
 bdi = Aquarea.IlmateenistusData()
 bde = Aquarea.ElektrileviData()
@@ -985,6 +987,106 @@ def container_nordpool_n2dalakaupa_chart(request):
             'count': query['count'],
         },
         safe=False)
+
+def container_leping_vs_bors(request):
+    alates_aastast = 2024
+    start_date = datetime(alates_aastast, 1, 1)
+    stopp_date = datetime(
+        datetime.now().year, 
+        datetime.now().month, 
+        calendar.monthrange(datetime.now().year, datetime.now().month)[1]
+    )
+    vahemik = {'start': start_date, 'stopp': stopp_date}
+    # Koondame ühte tabelisse
+    bd = Aquarea.BigData(
+        bda.tunniandmed(**vahemik),
+        bde.tunniandmed(**vahemik),
+        bdi.tunniandmed(**vahemik),
+        bdn.tunniandmed(**vahemik),
+        bdy,
+    )
+
+    dff = bd.tunnikaupa()
+
+    # V6rdlus lepingu hind vs börsihind
+    cols = [
+        'Elektrienergia kulu [kWh]', 
+        'EE leping [€]', 
+        'EE muutuv [€]'
+    ]
+    col_elektrienergia_kulu_sum = dff[cols].\
+        groupby(
+            [
+                dff.index.get_level_values('Aasta'), 
+                dff.index.get_level_values('Kuu'), 
+                dff.index.get_level_values('Päev')
+            ]
+        ).sum().round(2)
+    cols = ['NordPool hind [s/kWh]']
+    col_nordpool_hind_min = dff[cols]. \
+        groupby(
+            [
+                dff.index.get_level_values('Aasta'), 
+                dff.index.get_level_values('Kuu'), 
+                dff.index.get_level_values('Päev')
+            ]
+        ).min().round(2)
+    elektrikulu = pd.concat(
+        [
+            col_elektrienergia_kulu_sum, 
+            col_nordpool_hind_min
+        ],
+        axis=1
+    )  # Liidame andmed üheks tabeliks
+    # print(result.columns)
+
+    elektrikulu_kuudekaupa = elektrikulu.groupby(
+        [
+            elektrikulu.index.get_level_values('Aasta'), 
+            elektrikulu.index.get_level_values('Kuu')
+        ]
+    ).sum()
+    # print('\n' + 'V6rdlus lepingu hind vs börsihind (ilma kuutasuta):')
+    # print(elektrikulu_kuudekaupa)
+
+    bdy_kuudekaupa = bdy.af[bdy.af.Aasta>=alates_aastast] \
+        [
+            [
+                'Aasta', 
+                'Kuu', 
+                'EE_24h_hind [s/kWh]', 
+                'EE_Normaal [s/kWh]', 
+                'EE_Soodus [s/kWh]'
+            ]
+        ].set_index(['Aasta', 'Kuu'])
+    # print(bdy_kuudekaupa)
+    # print(result_kuudekaupa.sum())
+    cols = [
+        # 'Aasta', 
+        # 'Kuu', 
+        'Elektrienergia kulu [kWh]',
+        'EE leping [€]', 
+        'EE muutuv [€]',
+        'EE_Normaal [s/kWh]', 
+        'EE_Soodus [s/kWh]',
+        'EE_24h_hind [s/kWh]', 
+    ]
+    elektrihinna_ylevaade_kuudekaupa = pd.concat(
+        [elektrikulu_kuudekaupa, bdy_kuudekaupa], 
+        axis=1
+    )
+    elektrihinna_ylevaade_aastatekaupa = elektrikulu.groupby(
+        level=[0]
+    ).sum()
+    # print(elektihinna_ylevaade_aastatekaupa)
+    # print(elektihinna_ylevaade_kuudekaupa[cols])
+    return JsonResponse(
+        {
+            'kuudekaupa': elektrihinna_ylevaade_kuudekaupa[cols].to_html(),
+            'aastatekaupa': elektrihinna_ylevaade_aastatekaupa.to_html(),
+        },
+        safe=False
+    )
 
 def container_cop_hourly_chart(request):
     """
