@@ -139,7 +139,7 @@ def container_ajalugu_index_p2evakaupa(request):
 def container_ajalugu_index_kuukaupa(request):
     df = aquarea_app.cache((aquarea_app.start, aquarea_app.stopp))
     andmed = {
-        'kuukaupa': df.kuukaupa().to_html(table_id='suurtabel'),
+        'kuukaupa': df.kuukaupa().round(1).to_html(table_id='suurtabel'),
     }
     return JsonResponse(andmed)
 
