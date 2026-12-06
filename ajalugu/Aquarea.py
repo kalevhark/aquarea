@@ -997,7 +997,7 @@ class BigData():
             [self.af.index.get_level_values('Aasta'),
              self.af.index.get_level_values('Kuu'),
              ]
-        ).mean().round(2)
+        ).mean()
         cols = [
             'Heat mode energy consumption [kW]',
             'Tank mode energy consumption [kW]',
@@ -1015,21 +1015,21 @@ class BigData():
             [self.af.index.get_level_values('Aasta'),
              self.af.index.get_level_values('Kuu'),
              ]
-        ).sum().round(1)
+        ).sum()
         andmed = pd.concat([andmed_mean, andmed_sum], axis=1) # Liidame andmed üheks tabeliks
 
         # arvutame kasuteguri
         andmed['COP'] = (
                 (andmed['Heat mode energy generation [kW]'] + andmed['Tank mode energy generation [kW]']) /
                 (andmed['Heat mode energy consumption [kW]'] + andmed['Tank mode energy consumption [kW]'])
-        ).round(1)
+        )
 
         andmed['COP_heat'] = (
                 andmed['Heat mode energy generation [kW]'] / andmed['Heat mode energy consumption [kW]']
-        ).round(1)
+        )
         andmed['COP_tank'] = (
                 andmed['Tank mode energy generation [kW]'] / andmed['Tank mode energy consumption [kW]']
-        ).round(1)
+        )
 
         if verbose:
             print('Aquarea.kuukaupa:')
@@ -1037,7 +1037,7 @@ class BigData():
             for col in range(len(cols)):
                 print(col, cols[col])
 
-        return andmed
+        return andmed.round(1)
 
     def perioodikaupa(self):
         """
